@@ -1,0 +1,72 @@
+name: Build Magic Room
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install libraries
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Download models (speech, search, text recognition)
+        run: python prefetch_models.py
+
+      - name: Build EXE
+        run: >
+          pyinstaller --noconfirm --clean --windowed --name MagicRoom
+          --icon web/img/icon.ico --add-data "web;web"
+          --hidden-import importer --hidden-import ocr --hidden-import export
+          --hidden-import memos --hidden-import tarot --hidden-import reference
+          --collect-submodules uvicorn --collect-all faster_whisper --collect-all ctranslate2
+          --collect-all fastembed --collect-all rapidocr --collect-all onnxruntime
+          --collect-all webview --collect-all reportlab --collect-all docx --collect-all pypdfium2
+          --collect-all _sounddevice_data --collect-all tokenizers --collect-all py_rust_stemmers
+          magicroom.py
+
+      - name: Self-test of the built program
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist\MagicRoom\models | Out-Null
+          Copy-Item -Recurse -Force models\* dist\MagicRoom\models\
+          $env:LOCALAPPDATA = "$pwd\selftest_data"
+          $p = Start-Process -FilePath dist\MagicRoom\MagicRoom.exe -ArgumentList "--selftest","$pwd\selftest.json" -Wait -PassThru
+          Get-Content selftest.json -Encoding utf8
+          if ($p.ExitCode -ne 0) { throw "Self-test failed" }
+          Remove-Item -Recurse -Force dist\MagicRoom\models
+
+      - name: Build installer
+        run: |
+          $iscc = Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe" | Select-Object -First 1
+          }
+          & $iscc.FullName installer.iss
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MagicRoom-Setup
+          path: installer/*.exe
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer/*.exe
+          body_path: docs/RELEASE_NOTES.md

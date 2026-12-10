@@ -1,0 +1,268 @@
+/* ═══════════ Шрифты (лежат в программе, интернет не нужен) ═══════════ */
+@font-face { font-family: "Lora"; src: url(fonts/Lora.ttf) format("truetype"); font-weight: 400 700; }
+@font-face { font-family: "Lora"; src: url(fonts/LoraItalic.ttf) format("truetype"); font-weight: 400 700; font-style: italic; }
+@font-face { font-family: "Marck Script"; src: url(fonts/MarckScript.ttf) format("truetype"); }
+@font-face { font-family: "Unifraktur"; src: url(fonts/Unifraktur.ttf) format("truetype"); }
+
+.side, .main, .page, .card, .tile, .cal { position: relative; }
+.page-art { display: none; position: absolute; pointer-events: none; }
+.side-deco, .brand-wings { pointer-events: none; }
+.sec svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.view-head h1, .page h1, .card h3, .moon-big, .modal h2, .side-date, .dash-hello { font-family: "Lora", Georgia, serif; }
+
+/* ═══════════ 1. АНГЕЛЬСКИЙ СВЕТ ═══════════ */
+body[data-theme="angel"] {
+  --bg: #fbf6ec; --bg2: #fffdf8; --panel: rgba(255,255,255,.78); --panel-b: #eee0c2;
+  --side: #fdfaf3; --side-ink: #3d2a1a; --side-muted: #a08a68; --side-hover: rgba(234,210,160,.22);
+  --ink: #3d2a1a; --muted: #8b7558; --line: #efe3cb; --accent: #c99a48; --accent-ink: #3d2a1a; --gold: #c39a52; --chip: #f6ead2;
+  --font: "Segoe UI", system-ui, sans-serif; --font-head: "Lora", Georgia, serif; --radius: 14px;
+  --shadow: 0 12px 34px rgba(170,130,60,.13);
+  background:
+    radial-gradient(ellipse 50% 40% at 92% 8%, rgba(255,236,190,.75), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 85% 100%, rgba(214,228,243,.85), transparent 70%),
+    radial-gradient(ellipse 40% 25% at 35% 92%, rgba(255,255,255,.9), transparent 70%),
+    linear-gradient(160deg, #fdf8ee 0%, #f6efe2 55%, #e9eff6 100%);
+}
+body[data-theme="angel"] .main::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .75;
+  background:
+    url(img/sparkle.svg) 9% 72% / 26px no-repeat, url(img/sparkle.svg) 46% 86% / 18px no-repeat,
+    url(img/sparkle.svg) 70% 12% / 14px no-repeat, url(img/sparkle.svg) 33% 30% / 12px no-repeat,
+    url(img/sparkle.svg) 96% 52% / 16px no-repeat, url(img/constellation.svg) 98% 96% / 360px no-repeat;
+}
+body[data-theme="angel"] .side { background: linear-gradient(180deg, #fffdf7, #fbf5e8); border-right: 1px solid #efe2c8; }
+body[data-theme="angel"] .side::before { content: ""; position: absolute; inset: 10px; pointer-events: none;
+  border: 60px solid transparent; border-image: url(img/frame_light.svg) 70 stretch; opacity: .85; }
+body[data-theme="angel"] .side::after { content: ""; position: absolute; right: 24px; bottom: 30px; width: 120px; height: 112px;
+  background: url(img/feather.webp) center / contain no-repeat; pointer-events: none; opacity: .9; }
+body[data-theme="angel"] .brand-name { font-family: "Lora", serif; font-weight: 700; color: #4a2e1a; font-size: 26px; }
+body[data-theme="angel"] .brand-moon { color: #d3a24c; text-shadow: 0 0 12px rgba(226,180,90,.6); }
+body[data-theme="angel"] .brand-wings { display: inline-block; width: 70px; height: 38px; margin-left: 2px;
+  background: url(img/wings.webp) center / contain no-repeat; mix-blend-mode: multiply; }
+body[data-theme="angel"] .sec.active { background: linear-gradient(90deg, #fbe9c4, #fdf5e3); box-shadow: 0 4px 14px rgba(201,160,80,.25), inset 0 0 0 1px #efd9a8; }
+body[data-theme="angel"] .sec .soon { background: #f7ead0; border-color: #ecd9b2; color: #8b6a3a; }
+body[data-theme="angel"] .sec svg { stroke: #b78b45; }
+body[data-theme="angel"] .folders-head { color: #b07f3a; font-weight: 600; }
+body[data-theme="angel"] .node.active { background: #fbefd5; color: #8a5a20; }
+body[data-theme="angel"] .node .cnt { background: #f6e6c4; color: #8a6332; border-radius: 50%; min-width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; }
+body[data-theme="angel"] .top { background: rgba(255,253,247,.6); backdrop-filter: blur(6px); border-bottom: 1px solid #f0e4cc; }
+body[data-theme="angel"] .search input { background: #fffdf9; border-color: #efe3cc; box-shadow: 0 4px 14px rgba(170,130,60,.08); }
+body[data-theme="angel"] .btn { background: #fffdf9; border-color: #efe3cc; box-shadow: 0 4px 12px rgba(170,130,60,.1); }
+body[data-theme="angel"] .btn.primary { background: linear-gradient(180deg, #f8e5b6, #e3b867); color: #3d2a1a; border: 1px solid #ddb366;
+  box-shadow: 0 6px 18px rgba(214,168,80,.4), inset 0 1px 0 rgba(255,255,255,.7); }
+body[data-theme="angel"] .btn.danger { color: #c0392b; }
+body[data-theme="angel"] .page, body[data-theme="angel"] .tile, body[data-theme="angel"] .card, body[data-theme="angel"] .cal {
+  background: rgba(255,255,255,.74); backdrop-filter: blur(8px); border: 1px solid #f0e3c8; box-shadow: 0 16px 44px rgba(170,130,60,.13); }
+body[data-theme="angel"] .page::before { content: ""; position: absolute; inset: 14px; pointer-events: none;
+  border: 56px solid transparent; border-image: url(img/frame_light.svg) 70 stretch; }
+body[data-theme="angel"] .page { padding: 54px 64px; }
+body[data-theme="angel"] .page-art { display: block; top: -40px; right: -30px; width: 380px; height: 300px;
+  background: radial-gradient(circle at 70% 35%, rgba(255,243,210,.95) 0, rgba(255,228,170,.5) 14%, transparent 45%),
+              repeating-conic-gradient(from 0deg at 70% 35%, rgba(255,222,150,.28) 0 1.5deg, transparent 1.5deg 7deg);
+  -webkit-mask: radial-gradient(circle at 70% 35%, #000 0, #000 22%, transparent 62%); mask: radial-gradient(circle at 70% 35%, #000 0, #000 22%, transparent 62%); }
+body[data-theme="angel"] .page h1, body[data-theme="angel"] .view-head h1 { color: #4a2c18; }
+body[data-theme="angel"] .block h4 { color: #b0782e; }
+body[data-theme="angel"] .moon-dark { fill: #e2dccd; }
+
+/* ═══════════ 2. НОЧНОЕ НЕБО ═══════════ */
+body[data-theme="night"] {
+  --bg: #120f1e; --bg2: rgba(255,255,255,.04); --panel: #1f1a33; --panel-b: rgba(226,189,106,.45);
+  --side: #110e1c; --side-ink: #ece6f7; --side-muted: #9a90b3; --side-hover: rgba(226,189,106,.09);
+  --ink: #efe9f8; --muted: #a99fc0; --line: rgba(255,255,255,.1); --accent: #e3b85c; --accent-ink: #241a08; --gold: #e2bd6a; --chip: rgba(255,255,255,.07);
+  --font: "Segoe UI", system-ui, sans-serif; --font-head: "Lora", Georgia, serif; --radius: 14px;
+  --shadow: 0 18px 44px rgba(0,0,0,.4);
+  background:
+    radial-gradient(ellipse 60% 50% at 70% 20%, rgba(96,72,160,.22), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 20% 100%, rgba(150,100,60,.10), transparent 70%),
+    linear-gradient(160deg, #191529 0%, #110e1c 60%, #0c0a14 100%);
+}
+body[data-theme="night"] .side { background: linear-gradient(180deg, #15112a, #0f0c1a); border-right: 1px solid rgba(226,189,106,.18); }
+body[data-theme="night"] .brand-name { font-family: "Lora", serif; font-weight: 700; font-size: 26px;
+  background: linear-gradient(180deg, #fbe7b0, #d9a94a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+body[data-theme="night"] .brand-moon { color: #f0c96d; text-shadow: 0 0 14px rgba(240,201,109,.7); }
+body[data-theme="night"] .sec.active { background: linear-gradient(90deg, rgba(226,189,106,.16), rgba(140,110,220,.10));
+  box-shadow: inset 0 0 0 1px rgba(226,189,106,.55), 0 0 16px rgba(226,189,106,.15); }
+body[data-theme="night"] .sec .soon { border-color: rgba(255,255,255,.2); }
+body[data-theme="night"] .folders-head { background: url(img/metatron.svg) 68% center / 70px no-repeat; min-height: 54px; }
+body[data-theme="night"] .node.active { color: #f0cf86; background: rgba(226,189,106,.1); }
+body[data-theme="night"] .node .cnt { border: 1px solid rgba(226,189,106,.5); color: #e2bd6a; border-radius: 50%; min-width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; }
+body[data-theme="night"] .top { background: rgba(10,8,18,.35); border-bottom: 1px solid rgba(255,255,255,.07); }
+body[data-theme="night"] .search input { background: rgba(255,255,255,.04); border-color: rgba(226,189,106,.45); color: #efe9f8; }
+body[data-theme="night"] .search input:focus { box-shadow: 0 0 0 3px rgba(226,189,106,.15); }
+body[data-theme="night"] .btn { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.18); color: #efe9f8; }
+body[data-theme="night"] .btn:hover { border-color: rgba(226,189,106,.6); }
+body[data-theme="night"] .btn.primary { background: linear-gradient(180deg, #f8df99, #d9a645); color: #241a08; border: 0;
+  box-shadow: 0 0 20px rgba(226,189,106,.35), inset 0 1px 0 rgba(255,255,255,.6); }
+body[data-theme="night"] .btn.danger { color: #ffb4a8; }
+body[data-theme="night"] .page, body[data-theme="night"] .tile, body[data-theme="night"] .card, body[data-theme="night"] .cal, body[data-theme="night"] .modal {
+  background: linear-gradient(140deg, #2a2342 0%, #1d1830 70%); border: 1px solid rgba(226,189,106,.42);
+  box-shadow: 0 20px 50px rgba(0,0,0,.45), inset 0 0 50px rgba(120,90,200,.10); }
+body[data-theme="night"] .page { overflow: clip; padding: 44px 56px; }
+body[data-theme="night"] .page > *:not(.page-art) { position: relative; }
+body[data-theme="night"] .page-art { display: block; top: 0; right: 0; width: 600px; height: 520px; max-width: 70%;
+  background: url(img/astrolabe.svg) right top / contain no-repeat; opacity: .55; }
+body[data-theme="night"] .page h1, body[data-theme="night"] .view-head h1, body[data-theme="night"] .moon-big { color: #f2d48e; text-shadow: 0 0 18px rgba(242,212,142,.18); }
+body[data-theme="night"] .block h4 { color: #e2bd6a; }
+body[data-theme="night"] .chip { border: 1px solid rgba(226,189,106,.35); }
+body[data-theme="night"] .moon-dark { fill: #2c2545; }
+body[data-theme="night"] .cal-cell { background: rgba(255,255,255,.03); }
+body[data-theme="night"] .toast { background: #f2d48e; color: #1b1526; }
+body[data-theme="night"] input[type=date], body[data-theme="night"] input[type=time] { color-scheme: dark; }
+
+/* ═══════════ 3. СТАРИННЫЙ ГРИМУАР ═══════════ */
+body[data-theme="vintage"] {
+  --bg: #1c150e; --bg2: rgba(255,248,230,.55); --panel: #f1e4c6; --panel-b: #b08a52;
+  --side: #2b2016; --side-ink: #f0e2c4; --side-muted: #b89f78; --side-hover: rgba(240,226,196,.07);
+  --ink: #3a2616; --muted: #7a5a3a; --line: #c9ab78; --accent: #7a2a1c; --accent-ink: #fbf0dc; --gold: #8a5a24; --chip: #e9d6ae;
+  --font: "Segoe UI", system-ui, sans-serif; --font-head: "Lora", Georgia, serif; --radius: 6px;
+  --shadow: 0 14px 28px rgba(0,0,0,.45);
+  --vbtn: linear-gradient(180deg, #5b4531, #3a2b1d);
+  background: linear-gradient(rgba(16,11,7,.55), rgba(16,11,7,.7)), url(img/leather.webp) center / 520px;
+}
+body[data-theme="vintage"] .side { background: linear-gradient(rgba(0,0,0,.08), rgba(0,0,0,.25)), url(img/leather.webp) center / 520px;
+  border-right: 2px solid #6b4f2e; box-shadow: inset -6px 0 0 #2a1d12, inset -7px 0 0 rgba(196,156,90,.55), inset 6px 0 0 #2a1d12, inset 7px 0 0 rgba(196,156,90,.55); }
+body[data-theme="vintage"] .side::before, body[data-theme="vintage"] .side::after { content: ""; position: absolute; left: 0; right: 0; height: 170px; pointer-events: none;
+  background: url(img/corner_bl.webp) left bottom / 170px auto no-repeat, url(img/corner_br.webp) right bottom / 170px auto no-repeat; }
+body[data-theme="vintage"] .side::before { top: 0; transform: scaleY(-1); }
+body[data-theme="vintage"] .side::after { bottom: 0; }
+body[data-theme="vintage"] .side > * { position: relative; z-index: 1; }
+body[data-theme="vintage"] .brand { padding-top: 30px; }
+body[data-theme="vintage"] .brand-name { font-family: "Unifraktur", "Lora", serif; font-size: 30px; letter-spacing: .5px;
+  background: linear-gradient(180deg, #fbe6b4, #c99a52 60%, #9a6c30); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0,0,0,.6)); }
+body[data-theme="vintage"] .brand-moon { color: #e7c77f; }
+body[data-theme="vintage"] .sec.active { background: var(--vbtn); box-shadow: inset 0 0 0 1px #9a7848, inset 0 0 0 3px #2a1f15, inset 0 0 0 4px rgba(201,160,90,.45); }
+body[data-theme="vintage"] .sec .soon { background: rgba(0,0,0,.25); border-color: #8a6a3e; color: #e5d1a8; }
+body[data-theme="vintage"] .sec[data-sec="secret"]::after { content: ""; width: 30px; height: 40px; margin-left: 6px; flex: none;
+  background: url(img/seal.webp) center / contain no-repeat; order: 3; }
+body[data-theme="vintage"] .sections { border-bottom: 0; background: linear-gradient(90deg, transparent, #9a7848 20%, #9a7848 80%, transparent) bottom / 100% 1px no-repeat; padding-bottom: 14px; }
+body[data-theme="vintage"] .folders-head { color: #d9c193; }
+body[data-theme="vintage"] .node.active { color: #f3d79a; background: rgba(240,226,196,.08); }
+body[data-theme="vintage"] .node .cnt { border: 1px solid #a07c48; color: #e9d2a2; border-radius: 50%; min-width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; background: rgba(0,0,0,.25); }
+body[data-theme="vintage"] .top { background: linear-gradient(rgba(0,0,0,.05), rgba(0,0,0,.2)), url(img/leather.webp) center / 520px;
+  border-bottom: 3px double #8a6a3e; }
+body[data-theme="vintage"] .search input { background: linear-gradient(180deg, #f6ead0, #e9d6ad); border: 1px solid #c4a066; border-radius: 4px;
+  box-shadow: inset 0 0 14px rgba(120,80,30,.35); color: #3a2416; font-family: "Marck Script", cursive; font-size: 19px; padding-top: 8px; padding-bottom: 8px; }
+body[data-theme="vintage"] .search input::placeholder { color: #6e4c2a; }
+body[data-theme="vintage"] .search-ico { color: #6e4c2a; }
+body[data-theme="vintage"] .btn { background: var(--vbtn); color: #f3e5c6; border: 1px solid #a07c48; border-radius: 5px;
+  box-shadow: inset 0 0 0 2px #2a1f15, inset 0 0 0 3px rgba(201,160,90,.45), 0 3px 7px rgba(0,0,0,.4); }
+body[data-theme="vintage"] .btn:hover { filter: brightness(1.12); }
+body[data-theme="vintage"] .btn.primary { background: linear-gradient(180deg, #8a6a3e, #5c4426); color: #fff3d6; border-color: #c49a5a; }
+body[data-theme="vintage"] .btn.danger { background: linear-gradient(180deg, #8d2e23, #5c1912); color: #ffe7dc; border-color: #b0563f; }
+body[data-theme="vintage"] .page, body[data-theme="vintage"] .tile, body[data-theme="vintage"] .card, body[data-theme="vintage"] .cal, body[data-theme="vintage"] .modal {
+  background: none; border: 1px solid transparent; border-image: url(img/parchment.webp) 128 fill / 56px stretch;
+  box-shadow: none; filter: drop-shadow(0 10px 16px rgba(0,0,0,.5)); color: #3a2616; }
+body[data-theme="vintage"] .page { border-image-width: 100px; padding: 64px 84px 56px; }
+body[data-theme="vintage"] .tile, body[data-theme="vintage"] .card { padding: 30px 34px; }
+body[data-theme="vintage"] .modal { border-image-width: 80px; padding: 50px 60px; }
+body[data-theme="vintage"] .cal { border-image-width: 70px; padding: 40px; }
+body[data-theme="vintage"] .page-art { display: block; top: 46px; right: 64px; width: 330px; height: 185px;
+  background: url(img/angels.webp) center / contain no-repeat; mix-blend-mode: multiply; opacity: .92; }
+body[data-theme="vintage"] .page h1 { font-weight: 700; color: #3b2414; max-width: calc(100% - 330px); line-height: 1.2; }
+body[data-theme="vintage"] .page .crumbs, body[data-theme="vintage"] .page .meta { max-width: calc(100% - 330px); }
+body[data-theme="vintage"] .page .meta span:not(.chip) { font-family: "Marck Script", cursive; font-size: 19px; color: #6e4628; }
+body[data-theme="vintage"] .block h4 { color: #6a4422; letter-spacing: 1.5px; }
+body[data-theme="vintage"] .block .txt { font-family: "Marck Script", cursive; font-size: 23px; line-height: 1.5; color: #2e1c10; }
+body[data-theme="vintage"] .card .snip { font-family: "Marck Script", cursive; font-size: 18px; color: #5a3a20; }
+body[data-theme="vintage"] .chip { background: #ead7ae; border: 1px solid #b08a52; color: #4a2e18; border-radius: 4px; }
+body[data-theme="vintage"] .view-head h1, body[data-theme="vintage"] .dash-hello, body[data-theme="vintage"] .view-head .sub,
+body[data-theme="vintage"] .view-head .big-ico, body[data-theme="vintage"] .empty h2 { color: #ecd8ac; }
+body[data-theme="vintage"] .empty, body[data-theme="vintage"] .dash-hello .muted { color: #cdb68c; }
+body[data-theme="vintage"] .view > .crumbs { color: #cdb68c; }
+body[data-theme="vintage"] .tile-cap { color: #7a4a1e; font-weight: 600; }
+body[data-theme="vintage"] .moon-hint { background: rgba(160,120,60,.16); }
+body[data-theme="vintage"] .moon-dark { fill: #4a3a2a; }
+body[data-theme="vintage"] .field input, body[data-theme="vintage"] .field textarea, body[data-theme="vintage"] .field select, body[data-theme="vintage"] .set-row select {
+  background: rgba(255,250,236,.65); border-color: #c4a066; color: #2e1c10; }
+body[data-theme="vintage"] .field textarea.big { font-family: "Marck Script", cursive; font-size: 21px; }
+body[data-theme="vintage"] .cal-cell { background: rgba(255,248,230,.45); border-color: #c9ab78; }
+body[data-theme="vintage"] .menu { background: #2e2218; color: #f0e2c4; border-color: #8a6a3e; }
+body[data-theme="vintage"] .menu button:hover { background: rgba(240,226,196,.1); }
+body[data-theme="vintage"] .toast { background: #f1e4c6; color: #3a2616; }
+body[data-theme="vintage"] .modal .muted, body[data-theme="vintage"] .page .muted { color: #6e4c2a; }
+.node .cnt:empty { display: none !important; }
+body[data-theme="vintage"] .page-art { -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); }
+body[data-theme="vintage"] .brand { padding: 54px 22px 18px 30px; }
+body[data-theme="vintage"] .brand-name { font-size: 27px; }
+body[data-theme="vintage"] .side::before, body[data-theme="vintage"] .side::after { height: 150px; background-size: 150px auto, 150px auto; }
+body[data-theme="vintage"] .sec[data-sec="secret"]::after { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); width: 22px; height: 30px; margin: 0; }
+body[data-theme="vintage"] .sec { position: relative; }
+body[data-theme="vintage"] .side-foot { border-top: 0; position: relative; z-index: 2; padding-bottom: 22px; }
+/* правки «Ангельского света» */
+body[data-theme="angel"] .side::before { inset: 8px; border-width: 30px; }
+body[data-theme="angel"] .brand { padding: 30px 26px 18px 30px; gap: 8px; }
+body[data-theme="angel"] .brand-name { font-size: 23px; white-space: nowrap; }
+body[data-theme="angel"] .brand-wings { width: 56px; height: 32px; -webkit-mask: radial-gradient(ellipse 50% 50%, #000 55%, transparent 100%); mask: radial-gradient(ellipse 50% 50%, #000 55%, transparent 100%); }
+body[data-theme="angel"] .sections { padding: 4px 20px 12px; border-bottom-color: #f0e4cc; }
+body[data-theme="angel"] .folders-head { padding: 16px 30px 6px 34px; }
+body[data-theme="angel"] .tree { padding: 0 20px 10px; }
+body[data-theme="angel"] .side-foot { padding: 14px 30px 26px; border-top: 0; }
+body[data-theme="angel"] .page::before { inset: 12px; border-width: 34px; }
+body[data-theme="angel"] .page { padding: 64px 76px 58px; }
+body[data-theme="night"] .page-art { opacity: .4; }
+body[data-theme="angel"] .modal { background: #fffdf8; backdrop-filter: none; }
+
+/* подпись под названием */
+.brand-sub { display: flex; align-items: center; gap: 10px; padding: 0 24px 16px; margin-top: 0;
+  font-family: "Lora", Georgia, serif; font-style: italic; font-weight: 600; font-size: 22px; letter-spacing: .3px; }
+.brand-sub::before, .brand-sub::after { content: ""; flex: 1; height: 1px; min-width: 14px;
+  background: linear-gradient(90deg, transparent, currentColor); opacity: .55; }
+.brand-sub::after { background: linear-gradient(90deg, currentColor, transparent); }
+body[data-theme="angel"] .brand-sub { color: #a8742f; padding: 0 30px 16px; }
+body[data-theme="night"] .brand-sub { color: #ecca7e; text-shadow: 0 0 12px rgba(236,202,126,.3); }
+body[data-theme="vintage"] .brand-sub { color: #ecd39b; padding: 0 30px 16px; text-shadow: 0 1px 0 rgba(0,0,0,.6); }
+
+/* выпадающие списки: читаемые пункты во всех стилях */
+select option { background: #ffffff; color: #1f1a14; }
+body[data-theme="night"] select { color-scheme: dark; }
+body[data-theme="night"] select option { background: #221c38; color: #efe9f8; }
+body[data-theme="vintage"] select option { background: #f6ead0; color: #2e1c10; }
+body[data-theme="angel"] select option { background: #fffdf8; color: #3d2a1a; }
+
+/* ── «Тайная комната» в меню: отдельно и своим цветом ── */
+.sec[data-sec="secret"] { margin-top: 12px; position: relative; font-weight: 600; letter-spacing: .02em; }
+.sec[data-sec="secret"]::before { content: ""; position: absolute; left: 8px; right: 8px; top: -8px; height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor, transparent); opacity: .35; }
+.sec[data-sec="secret"] svg { stroke-width: 1.9; }
+
+body[data-theme="angel"] .sec[data-sec="secret"] { background: linear-gradient(90deg, #4b2c6e, #7a4f9c); color: #fff6e0;
+  box-shadow: 0 4px 14px rgba(75,44,110,.35), inset 0 0 0 1px #c9a050; }
+body[data-theme="angel"] .sec[data-sec="secret"]::before { color: #b78b45; }
+body[data-theme="angel"] .sec[data-sec="secret"] svg { stroke: #f2d58c; }
+body[data-theme="angel"] .sec[data-sec="secret"]:hover { filter: brightness(1.1); }
+body[data-theme="angel"] .sec[data-sec="secret"].active { box-shadow: 0 4px 18px rgba(75,44,110,.5), inset 0 0 0 2px #f2d58c; }
+
+body[data-theme="night"] .sec[data-sec="secret"] { background: linear-gradient(90deg, #6e1f45, #4a2a7a); color: #ffe9b8;
+  box-shadow: 0 0 16px rgba(170,60,120,.35), inset 0 0 0 1px rgba(226,189,106,.6); }
+body[data-theme="night"] .sec[data-sec="secret"] svg { stroke: #e2bd6a; }
+body[data-theme="night"] .sec[data-sec="secret"]:hover { filter: brightness(1.15); }
+body[data-theme="night"] .sec[data-sec="secret"].active { box-shadow: 0 0 22px rgba(200,80,150,.55), inset 0 0 0 2px #e2bd6a; }
+
+body[data-theme="vintage"] .sec[data-sec="secret"] { background: linear-gradient(90deg, #5c1414, #7a2420); color: #f3dfb4;
+  box-shadow: inset 0 0 0 1px #c9a05a, inset 0 0 0 3px #3a0d0d, inset 0 0 0 4px rgba(201,160,90,.5), 0 3px 10px rgba(0,0,0,.45); }
+body[data-theme="vintage"] .sec[data-sec="secret"] svg { stroke: #e8c77e; }
+body[data-theme="vintage"] .sec[data-sec="secret"]:hover { filter: brightness(1.12); }
+body[data-theme="vintage"] .sec[data-sec="secret"].active { box-shadow: inset 0 0 0 2px #e8c77e, inset 0 0 0 4px #3a0d0d, 0 3px 12px rgba(0,0,0,.55); }
+
+body[data-theme="vintage"] .field textarea.big { font-size: calc(21px * var(--read)); }
+/* редактор оформления в винтажной теме: перо по пергаменту */
+body[data-theme="vintage"] .rich-wrap { background: rgba(255,250,236,.65); border-color: #c4a066; }
+body[data-theme="vintage"] .rich-bar { background: #efe0bd; border-color: #c4a066; }
+body[data-theme="vintage"] .rich-bar .rb { color: #2e1c10; }
+body[data-theme="vintage"] .rich-ed { color: #2e1c10; }
+body[data-theme="vintage"] .rich-ed.big, body[data-theme="vintage"] .block.body .txt.rich { font-family: "Marck Script", cursive; font-size: calc(21px * var(--read)); }
+body[data-theme="vintage"] .r-spell { font-family: "Lora", Georgia, serif; color: #7a1f14; background: rgba(140,40,25,.07); border-left-color: #8d2e23; font-size: .78em; }
+body[data-theme="vintage"] .r-h { font-family: "Lora", Georgia, serif; color: #6a2a14; font-size: .8em; }
+body[data-theme="vintage"] .r-div { color: #8a6a3e; }
+body[data-theme="vintage"] .rich mark, body[data-theme="vintage"] .rich-ed mark { background: rgba(200,150,60,.35); }
+body[data-theme="night"] .r-spell { color: #f2d48e; background: linear-gradient(90deg, rgba(226,189,106,.14), rgba(140,110,220,.06)); }
+body[data-theme="night"] .r-h { color: #e2bd6a; }
+body[data-theme="night"] .rich mark, body[data-theme="night"] .rich-ed mark { background: rgba(226,189,106,.32); }
+body[data-theme="vintage"] .block .rich h4.r-h, body[data-theme="vintage"] .rich-ed h4.r-h { color: #6a2a14; font-size: .8em; }
+body[data-theme="night"] .block .rich h4.r-h, body[data-theme="night"] .rich-ed h4.r-h { color: #e2bd6a; }
+body[data-theme="angel"] .block .rich h4.r-h { color: #9a6a2a; }
+body[data-theme="angel"] .r-spell { color: #8a5320; }
+body[data-theme="vintage"] .modal .rich-bar { top: -50px; }
+body[data-theme="angel"] .rich-bar { background: #fbf4e4; }
+body[data-theme="night"] .rich-bar { background: #241d38; }

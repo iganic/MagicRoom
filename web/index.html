@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magic Room</title>
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="themes.css">
+</head>
+<body data-theme="angel">
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="brand-name">Magic Room</span><span class="brand-wings"></span></div>
+    <div class="brand-sub" id="brandSub" hidden></div>
+    <nav class="sections" id="sections"></nav>
+    <div class="folders-head">
+      <span data-t="folders"></span>
+      <button class="icon-btn" id="btnNewFolder" data-tip="new_folder">＋</button>
+    </div>
+    <div class="tree" id="tree"></div>
+    <div class="side-foot">
+      <button class="link-btn" id="btnSettings" hidden>⚙ <span data-t="settings"></span></button>
+      <span class="ver" id="ver"></span>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <div class="search">
+        <span class="search-ico">⌕</span>
+        <input id="q" type="search" autocomplete="off">
+      </div>
+      <button class="btn ghost" id="btnNew">＋ <span data-t="new_entry"></span></button>
+      <button class="btn ghost" id="btnImport">📂 <span data-t="import_file"></span></button>
+      <input type="file" id="importIn" multiple hidden accept=".docx,.doc,.txt,.md,.rtf,.pdf,.jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff">
+      <button class="btn primary" id="btnDictate"><span class="mic-ico">🎙</span> <span data-t="dictate"></span></button>
+    </header>
+    <section class="view" id="view"></section>
+  </main>
+</div>
+<div class="modal-wrap" id="modal" hidden></div>
+<div class="lightbox" id="lightbox" hidden><img alt=""></div>
+<div class="toasts" id="toasts"></div>
+<script src="i18n.js"></script>
+<script src="tarot.js"></script>
+<script src="reference.js"></script>
+<script src="rich.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

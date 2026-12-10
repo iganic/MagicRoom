@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+python-multipart
+pywebview
+sounddevice
+numpy
+faster-whisper
+fastembed
+ephem
+python-docx
+reportlab
+cryptography
+pypdf
+pypdfium2
+rapidocr

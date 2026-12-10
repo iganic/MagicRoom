@@ -1,0 +1,28 @@
+Magic Room
+Copyright (c) 2026 Aleksandr Ignatchenko (Iganic)
+
+This work is licensed under the Creative Commons
+Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
+
+You are free to:
+  - Share — copy and redistribute the material in any medium or format;
+  - Adapt — remix, transform, and build upon the material.
+
+Under the following terms:
+  - Attribution — you must give appropriate credit (name the author and link
+    to https://github.com/iganic/MagicRoom), provide a link to the license,
+    and indicate if changes were made.
+  - NonCommercial — you may not use the material for commercial purposes:
+    you may not sell this program, its code or modified versions, or offer
+    them as a paid product or service.
+
+Using the program to keep records of your own practice (including a paid
+practice) is permitted — that is personal use of the tool, not selling it.
+
+Full legal text: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+The program bundles third-party components and models under their own
+licenses (MIT / Apache 2.0 / BSD), including faster-whisper and Whisper
+models (MIT), fastembed and paraphrase-multilingual-MiniLM-L12-v2
+(Apache 2.0), RapidOCR and PP-OCRv5 models (Apache 2.0), ephem (MIT),
+pywebview (BSD), FastAPI (MIT).

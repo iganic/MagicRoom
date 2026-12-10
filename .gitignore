@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+venv/
+models/
+dist/
+build/
+installer/
+*.spec
+selftest*.json
+selftest_data/
