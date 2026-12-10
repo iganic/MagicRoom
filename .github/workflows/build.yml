@@ -43,6 +43,14 @@ jobs:
           --collect-all _sounddevice_data --collect-all tokenizers --collect-all py_rust_stemmers
           magicroom.py
 
+      - name: Remove GPU-only libraries (the installed version runs on the processor)
+        shell: pwsh
+        run: |
+          Get-ChildItem dist\MagicRoom\_internal -Recurse -Include "cudnn*.dll","cublas*.dll","cudart*.dll" | ForEach-Object { "remove $($_.Name) $([math]::Round($_.Length/1MB)) MB"; Remove-Item $_.FullName }
+          Remove-Item -Recurse -Force dist\MagicRoom\_internal\onnxruntime\datasets -ErrorAction SilentlyContinue
+          "dist size: $([math]::Round((Get-ChildItem dist\MagicRoom -Recurse | Measure-Object Length -Sum).Sum/1MB)) MB"
+          "models size: $([math]::Round((Get-ChildItem models -Recurse -File | Measure-Object Length -Sum).Sum/1MB)) MB"
+
       - name: Self-test of the built program
         shell: pwsh
         run: |
