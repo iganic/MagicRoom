@@ -9,6 +9,21 @@ from pathlib import Path
 ROOT = Path(__file__).parent / "models"
 
 
+def flatten(root):
+    """Кэш моделей хранит файлы в blobs/, а в snapshots/ — ссылки на них. Установщик скопировал бы
+    их дважды. Заменяем ссылки настоящими файлами и убираем blobs — модели открываются так же."""
+    import os
+    import shutil
+    for link in [p for p in root.rglob("*") if p.is_symlink()]:
+        target = link.resolve()
+        link.unlink()
+        shutil.copy2(target, link)
+    for blobs in [p for p in root.rglob("blobs") if p.is_dir()]:
+        shutil.rmtree(blobs)
+    for lock in [p for p in root.rglob("*.lock")]:
+        os.remove(lock)
+
+
 def main():
     ROOT.mkdir(exist_ok=True)
     from faster_whisper.utils import download_model
@@ -27,7 +42,8 @@ def main():
                      "Cls.ocr_version": v5, "Cls.model_type": mob,
                      "Rec.ocr_version": v5, "Rec.model_type": mob, "Rec.lang_type": LangRec.ESLAV})
     print("ocr:", sorted(p.name for p in (ROOT / "ocr").rglob("*.onnx")), flush=True)
-    total = sum(f.stat().st_size for f in ROOT.rglob("*") if f.is_file()) / 1024 / 1024
+    flatten(ROOT)
+    total = sum(f.stat().st_size for f in ROOT.rglob("*") if f.is_file() and not f.is_symlink()) / 1024 / 1024
     print(f"models total: {total:.0f} MB", flush=True)
 
 
