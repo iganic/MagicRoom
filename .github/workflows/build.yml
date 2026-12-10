@@ -1,10 +1,10 @@
 name: Build Magic Room
 
 on:
-  push:
-    tags: ["v*"]
   release:
     types: [published]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -12,6 +12,8 @@ permissions:
 
 jobs:
   build:
+    # на обычные правки сборку не гоняем — только при релизе или если в сообщении коммита есть [build]
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[build]')
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -66,9 +68,16 @@ jobs:
           name: MagicRoom-Setup
           path: installer/*.exe
 
+      - name: Version tag
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path core.py -Pattern 'APP_VERSION = "([^"]+)"').Matches[0].Groups[1].Value
+          "TAG=v$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.TAG }}
+          name: Magic Room ${{ env.TAG }}
           files: installer/*.exe
           body_path: docs/RELEASE_NOTES.md
