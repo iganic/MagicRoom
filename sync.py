@@ -120,6 +120,34 @@ def lan_ips():
     return priv or ips
 
 
+# ───────── брандмауэр Windows: без правила телефон не достучится до компьютера ─────────
+RULE = "Magic Room"
+
+
+def firewall_state():
+    """ok — правило есть; missing — нет; unknown — не Windows или не удалось проверить."""
+    if os.name != "nt":
+        return "unknown"
+    import subprocess
+    try:
+        r = subprocess.run(["netsh", "advfirewall", "firewall", "show", "rule", f"name={RULE}"],
+                           capture_output=True, timeout=10, creationflags=0x08000000)
+        return "ok" if r.returncode == 0 else "missing"
+    except Exception:
+        return "unknown"
+
+
+def firewall_allow():
+    """Добавляет правило (Windows спросит разрешение администратора)."""
+    if os.name != "nt":
+        return False
+    import ctypes
+    args = (f'advfirewall firewall add rule name="{RULE}" dir=in action=allow protocol=TCP '
+            f'localport={PORT} profile=any')
+    res = ctypes.windll.shell32.ShellExecuteW(None, "runas", "netsh", args, None, 0)
+    return res > 32
+
+
 def pair_link(ip=None):
     ip = ip or (lan_ips() or ["127.0.0.1"])[0]
     name = socket.gethostname()[:40]

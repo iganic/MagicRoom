@@ -1220,7 +1220,9 @@ ${MOBILE ? "" : `    <div class="set-sec"><h3>${t("backup_title")}</h3><p class=
     let d;
     try { d = await api("/api/sync"); } catch (e) { box.innerHTML = `<p class="muted">${t("error", e.message)}</p>`; return; }
     const ago = (iso) => iso ? new Date(iso).toLocaleString(S.settings.lang === "en" ? "en-GB" : S.settings.lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
-    box.innerHTML = `<div class="sync-pair"><div class="sync-qr">${d.qr}</div>
+    box.innerHTML = `${d.firewall === "missing" ? `<div class="fw-warn"><b>⚠ ${t("fw_title")}</b><p>${t("fw_text")}</p>
+        <button class="btn primary small" id="sFw">🛡 ${t("fw_btn")}</button></div>` : ""}
+      <div class="sync-pair"><div class="sync-qr">${d.qr}</div>
         <div class="sync-steps"><b>${t("sync_how")}</b><ol><li>${t("sync_s1")}</li><li>${t("sync_s2")}</li><li>${t("sync_s3")}</li></ol>
         <p class="muted">${t("sync_addr")}: <code>${esc((d.ips || []).join(", "))}:${d.port}</code></p>
         <details class="sync-link"><summary class="muted">${t("sync_link")}</summary><code id="sLinkTxt">${esc(d.link || "")}</code>
@@ -1230,6 +1232,15 @@ ${MOBILE ? "" : `    <div class="set-sec"><h3>${t("backup_title")}</h3><p class=
         <span class="muted">· ${t("sync_last", ago(x.last))}</span><button class="btn small" data-forget="${x.id}">${t("sync_forget")}</button></div>`).join("")}</div>` : ""}
       <button class="btn small" id="sSyncReset">🔑 ${t("sync_reset")}</button>`;
     box.querySelectorAll("[data-forget]").forEach((b) => (b.onclick = async () => { await api("/api/sync/forget", { json: { id: b.dataset.forget } }); drawSync(); }));
+    if ($("#sFw", box)) $("#sFw", box).onclick = async () => {
+      await api("/api/sync/firewall", { method: "POST" });
+      toast(t("fw_wait"));
+      for (let i = 0; i < 20; i++) {
+        await new Promise((ok) => setTimeout(ok, 1500));
+        const x = await api("/api/sync");
+        if (x.firewall === "ok") { toast("✅ " + t("fw_done")); return drawSync(); }
+      }
+    };
     $("#sLinkCopy", box).onclick = async () => {
       try { await navigator.clipboard.writeText(d.link); } catch (e) { const r = document.createRange(); r.selectNode($("#sLinkTxt", box)); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand("copy"); }
       toast(t("sync_copied"));

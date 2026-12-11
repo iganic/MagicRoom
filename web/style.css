@@ -539,3 +539,5 @@ body { --read: 1; }
 .sync-link { margin-top: 6px; }
 .sync-link summary { cursor: pointer; font-size: 13px; }
 .sync-link code { display: block; word-break: break-all; font-size: 12px; padding: 8px 10px; margin: 6px 0; border-radius: 8px; background: var(--chip); user-select: all; }
+.fw-warn { border: 1px solid #c98a2c; background: rgba(230,160,50,.13); border-radius: var(--radius); padding: 10px 14px; margin: 8px 0 12px; }
+.fw-warn p { margin: 4px 0 8px; font-size: 13.5px; }
