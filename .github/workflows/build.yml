@@ -69,7 +69,8 @@ jobs:
             choco install innosetup -y --no-progress
             $iscc = Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe" | Select-Object -First 1
           }
-          & $iscc.FullName installer.iss
+          $v = (Select-String -Path core.py -Pattern 'APP_VERSION = "([^"]+)"').Matches[0].Groups[1].Value
+          & $iscc.FullName "/DMyAppVersion=$v" installer.iss
 
       - uses: actions/upload-artifact@v4
         with:

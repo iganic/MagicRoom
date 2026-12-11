@@ -1,5 +1,7 @@
 ﻿#define MyAppName "Magic Room"
-#define MyAppVersion "1.0.0"
+#ifndef MyAppVersion
+  #define MyAppVersion "1.1.0"
+#endif
 #define MyAppExe "MagicRoom.exe"
 
 [Setup]
