@@ -1,6 +1,9 @@
 // Magic Room — интерфейс
 "use strict";
 
+// Телефонная версия подключает свой «сервер» в самой странице и задаёт window.MR_MOBILE
+const MOBILE = !!window.MR_MOBILE;
+
 const S = {
   settings: { lang: "ru", theme: "vintage" },
   folders: [],
@@ -733,13 +736,13 @@ async function viewEntry(id) {
     ${e.photos.length ? `<div class="block"><h4>${t("photos")}</h4><div class="gallery">${e.photos.map((p) => `<img src="${p.url}" alt="">`).join("")}</div></div>` : ""}
     <div class="print-foot">${t("print_footer", fmtDate(new Date().toISOString()))}</div>
     <div class="actions"><button class="btn" id="eBack">← ${t("back")}</button><span class="spacer"></span>
-      <button class="btn" id="eDown">⬇ ${t("download")}</button><button class="btn" id="eSecret">🗝 ${t("to_secret")}</button><button class="btn" id="ePrint">🖨 ${t("print")}</button><button class="btn danger" id="eDel">🗑 ${t("del")}</button>
+      <button class="btn" id="eDown">${MOBILE ? "📤 " + t("share") : "⬇ " + t("download")}</button><button class="btn" id="eSecret">🗝 ${t("to_secret")}</button>${MOBILE ? "" : `<button class="btn" id="ePrint">🖨 ${t("print")}</button>`}<button class="btn danger" id="eDel">🗑 ${t("del")}</button>
       <button class="btn primary" id="eEdit">✎ ${t("edit")}</button></div></div>`;
   v.querySelectorAll("[data-f]").forEach((a) => (a.onclick = () => go({ name: "folder", id: a.dataset.f })));
   v.querySelectorAll(".gallery img").forEach((img) => (img.onclick = () => lightbox(img.src)));
   v.querySelectorAll("[data-g]").forEach((a) => (a.onclick = () => go({ name: "grimoire" })));
   $("#eBack").onclick = () => go(f ? { name: "folder", id: f.id } : { name: "grimoire" });
-  $("#ePrint").onclick = () => window.print();
+  if (!MOBILE) $("#ePrint").onclick = () => window.print();
   $("#eDown").onclick = (ev) => downloadMenu(ev, `/api/entries/${id}/export`);
   api(`/api/entries/${id}/usage`).then((u) => {
     if (!u.total && !u.planned) return;
@@ -760,9 +763,15 @@ async function viewEntry(id) {
   };
 }
 
+// На телефоне вместо файлов — «Поделиться» (Вайбер, Телеграм, почта, копировать)
+async function shareExport(url, payload) {
+  try { await api(url, { json: { ...payload, fmt: "share" } }); }
+  catch (err) { toast(t("error", err.message)); }
+}
 function downloadMenu(ev, url, above = true) {
   ev.stopPropagation();
   closeMenu();
+  if (MOBILE) return shareExport(url, {});
   const mn = document.createElement("div");
   mn.className = "menu";
   mn.innerHTML = `<button data-f="pdf">📄 ${t("dl_pdf")}</button><button data-f="docx">📝 ${t("dl_word")}</button><button data-f="txt">🗒 ${t("dl_txt")}</button>`;
@@ -1120,7 +1129,7 @@ async function startDictation(opts = {}) {
 // ───── настройки ─────
 async function settingsDialog() {
   const s = S.settings;
-  const mics = (await api("/api/mics")).mics || [];
+  const mics = MOBILE ? [] : (await api("/api/mics")).mics || [];
   const cres = await api("/api/cities");
   const cities = cres.cities || [], cnames = cres.names || {};
   const themes = [["angel", ["#fdf8ee", "#e9eff6", "#e3b867"]], ["night", ["#110e1c", "#2a2342", "#e3b85c"]], ["vintage", ["#2b2016", "#f1e4c6", "#8d2e23"]]];
@@ -1145,7 +1154,7 @@ async function settingsDialog() {
     <div class="set-sec"><h3>${t("speech")}</h3>
       <div class="set-row"><span>${t("speech_lang")}</span><select id="sSpeech">
         <option value="">${t("speech_auto")}</option>${["ru", "uk", "en"].map((l) => `<option value="${l}" ${l === s.speech_lang ? "selected" : ""}>${t("lang_" + l)}</option>`).join("")}</select></div>
-      <div class="set-row"><span>${t("speech_model")}</span><select id="sSize">
+${MOBILE ? "" : `      <div class="set-row"><span>${t("speech_model")}</span><select id="sSize">
         <option value="small" ${s.whisper_size === "small" ? "selected" : ""}>${t("whisper_small")}</option>
         <option value="large-v3-turbo" ${s.whisper_size === "large-v3-turbo" ? "selected" : ""}>${t("whisper_turbo")}</option>
         <option value="base" ${s.whisper_size === "base" ? "selected" : ""}>${t("whisper_base")}</option></select></div>
@@ -1153,20 +1162,20 @@ async function settingsDialog() {
         <option value="auto" ${s.whisper_device !== "cpu" ? "selected" : ""}>${t("dev_auto")}</option>
         <option value="cpu" ${s.whisper_device === "cpu" ? "selected" : ""}>${t("dev_cpu")}</option></select></div>
       <div class="set-row"><span>${t("mic")}</span><select id="sMic"><option value="">${t("mic_default")}</option>
-        ${mics.map((x) => `<option ${x === s.mic ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div></div>
-    <div class="set-sec"><h3>${t("models")}</h3>
+        ${mics.map((x) => `<option ${x === s.mic ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>`}</div>
+${MOBILE ? "" : `    <div class="set-sec"><h3>${t("models")}</h3>
       <div class="set-row"><span>${t("model_voice")}</span><span class="status" id="stV">…</span></div>
       <div class="set-row"><span>${t("model_search")}</span><span class="status" id="stS">…</span></div>
-      <p class="muted">${t("prepare_hint")}</p><button class="btn small" id="sPrep">⬇ ${t("prepare")}</button></div>
-    <div class="set-sec" id="sSync"><h3>📱 ${t("sync_title")}</h3>
+      <p class="muted">${t("prepare_hint")}</p><button class="btn small" id="sPrep">⬇ ${t("prepare")}</button></div>`}
+${MOBILE ? `<div class="set-sec" id="sSync"><h3>💻 ${t("pc_title")}</h3><div id="sSyncBody"></div></div>` : `    <div class="set-sec" id="sSync"><h3>📱 ${t("sync_title")}</h3>
       <label class="set-row toggle"><span>${t("sync_on")}</span><input type="checkbox" id="sSyncOn" ${s.sync_on ? "checked" : ""}></label>
-      <p class="muted">${t("sync_hint")}</p><div id="sSyncBody"></div></div>
-    <div class="set-sec"><h3>${t("backup_title")}</h3><p class="muted">${t("backup_hint")}</p>
+      <p class="muted">${t("sync_hint")}</p><div id="sSyncBody"></div></div>`}
+${MOBILE ? "" : `    <div class="set-sec"><h3>${t("backup_title")}</h3><p class="muted">${t("backup_hint")}</p>
       <p class="status" id="bLast"></p>
       <button class="btn small primary" id="bSave">💾 ${t("backup_save")}</button>
       <button class="btn small" id="bRest">♻ ${t("backup_restore")}</button>
       <input type="file" id="bFile" accept=".magicroom,.zip" hidden></div>
-    <div class="set-sec"><h3>${t("data")}</h3><p class="muted">${t("data_hint")}</p><button class="btn small" id="sData">📂 ${t("open_folder")}</button></div>
+    <div class="set-sec"><h3>${t("data")}</h3><p class="muted">${t("data_hint")}</p><button class="btn small" id="sData">📂 ${t("open_folder")}</button></div>`}
     <div class="btns"><button class="btn primary" data-x>${t("close")}</button></div>`, "wide");
   const save = async (patch) => {
     S.settings = await api("/api/settings", { json: patch });
@@ -1197,6 +1206,11 @@ async function settingsDialog() {
   $("#sCity", m).onchange = (e) => save({ city: e.target.value });
   $("#sOwner", m).oninput = (e) => { S.settings.owner = e.target.value; showOwner(); };
   $("#sOwner", m).onchange = (e) => save({ owner: e.target.value.trim() });
+  if (MOBILE) {   // телефон: вместо QR-кода — связь с компьютером
+    window.MR_MOBILE.renderSync($("#sSyncBody", m));
+    $("[data-x]", m).onclick = closeModal;
+    return;
+  }
   $("#sSize", m).onchange = (e) => save({ whisper_size: e.target.value });
   $("#sMic", m).onchange = (e) => save({ mic: e.target.value });
   $("#sDev", m).onchange = (e) => save({ whisper_device: e.target.value });
@@ -1282,7 +1296,7 @@ async function viewClients() {
   const draw = async () => {
     const list = await api(`/api/clients?q=${encodeURIComponent($("#cq").value.trim())}`);
     $("#cList").innerHTML = list.length ? `<div class="cards">${list.map((c) => `<div class="card client-card" data-c="${c.id}">
-        <div class="cl-head">${avatarHtml(c.name, c.avatar ? "/media/" + c.avatar : "")}<h3>${esc(c.name || "—")}</h3></div>
+        <div class="cl-head">${avatarHtml(c.name, c.avatar_url || (c.avatar ? "/media/" + c.avatar : ""))}<h3>${esc(c.name || "—")}</h3></div>
         <div class="where">${[c.phone, c.messenger].filter(Boolean).map(esc).join(" · ")}</div>
         <div class="foot">${c.next_day ? `<span class="chip next">${t("next_visit", dayLabel(c.next_day, { day: "numeric", month: "short" }))}</span>` : ""}
           ${c.last_day ? `<span class="chip">${t("last_visit", dayLabel(c.last_day, { day: "numeric", month: "short" }))}</span>` : ""}
@@ -1444,7 +1458,7 @@ async function viewReading(id) {
     ${block("r_meaning", r.meaning)}${block("r_outcome", r.outcome)}${block("r_notes", r.notes)}
     ${r.photos.length ? `<div class="block"><h4>${t("photos")}</h4><div class="gallery">${r.photos.map((p) => `<img src="${p.url}" alt="">`).join("")}</div></div>` : ""}
     <div class="actions"><button class="btn" id="rBack2">← ${t("back")}</button><span class="spacer"></span>
-      <button class="btn" id="rDown">⬇ ${t("download")}</button><button class="btn danger" id="rDel">🗑 ${t("del")}</button>
+      <button class="btn" id="rDown">${MOBILE ? "📤 " + t("share") : "⬇ " + t("download")}</button><button class="btn danger" id="rDel">🗑 ${t("del")}</button>
       <button class="btn primary" id="rEdit">✎ ${t("edit")}</button></div></div>`;
   $("#rBack").onclick = $("#rBack2").onclick = () => go({ name: "readings" });
   if ($("#rCl")) $("#rCl").onclick = () => go({ name: "client", id: r.client_id });
@@ -1463,6 +1477,7 @@ async function viewReading(id) {
 
 function readingDownload(ev, payload) {
   ev.stopPropagation(); closeMenu();
+  if (MOBILE) return shareExport("/api/memos/export", payload);
   const mn = document.createElement("div");
   mn.className = "menu";
   mn.innerHTML = `<button data-f="pdf">📄 ${t("dl_pdf")}</button><button data-f="docx">📝 ${t("dl_word")}</button><button data-f="txt">🗒 ${t("dl_txt")}</button>`;
@@ -1562,7 +1577,7 @@ async function memoGive(o, onClose) {
   const m = modal(`<h2>📄 ${t("memo_give")}${o.name ? " · " + esc(o.name) : ""}</h2><div class="form">
     <div class="field"><label>${t("memo_pick")}</label><select id="mmT">${list.map((x) => `<option value="${x.id}">${esc(x.title)}</option>`).join("")}</select></div>
     <div class="field"><label>${t("memo_text")} <span class="muted lc">${t("memo_edit_hint")}</span></label><textarea class="big" id="mmB"></textarea></div></div>
-    <div class="btns"><button class="btn" data-copy>📋 ${t("memo_copy")}</button><button class="btn" data-f="docx">📝 Word</button><button class="btn primary" data-f="pdf">📄 PDF</button>
+    <div class="btns"><button class="btn" data-copy>📋 ${t("memo_copy")}</button>${MOBILE ? `<button class="btn primary" data-f="share">📤 ${t("share")}</button>` : `<button class="btn" data-f="docx">📝 Word</button><button class="btn primary" data-f="pdf">📄 PDF</button>`}
       <span style="flex:1"></span><button class="btn" data-x>${t("close")}</button></div>`, "wide");
   $("#modal").dataset.locked = "1";
   const fillNow = () => { const x = list.find((y) => y.id === $("#mmT", m).value); $("#mmB", m).value = memoFill(x.body, o); };
@@ -1578,7 +1593,7 @@ async function memoGive(o, onClose) {
   m.querySelectorAll("[data-f]").forEach((b) => (b.onclick = async () => {
     try {
       const r = await api("/api/memos/export", { json: { fmt: b.dataset.f, title: title(), body: $("#mmB", m).value, client: o.name || "" } });
-      if (!r.cancelled) toast(t("downloaded"), () => api("/api/reveal", { json: { path: r.path } }));
+      if (r.path) toast(t("downloaded"), () => api("/api/reveal", { json: { path: r.path } }));
     } catch (err) { toast(t("error", err.message)); }
   }));
   $("[data-x]", m).onclick = () => { closeModal(); onClose && onClose(); };
@@ -1985,7 +2000,7 @@ function noteDialog(n, onDone) {
     ${photos.length ? `<div class="field"><label>${t("photos")}</label><div class="gallery">${photos.map((p) => `<img src="${p.url}" alt="">`).join("")}</div></div>` : ""}
     </div>
     <div class="btns">${n.id ? `<button class="btn danger" data-del title="${t("del")}">🗑</button>
-      <button class="btn" data-dl>⬇ ${t("download")}</button><button class="btn" data-tog>📖 ${t("to_grimoire")}</button><span style="flex:1"></span>` : ""}
+      <button class="btn" data-dl>${MOBILE ? "📤 " + t("share") : "⬇ " + t("download")}</button><button class="btn" data-tog>📖 ${t("to_grimoire")}</button><span style="flex:1"></span>` : ""}
       <button class="btn" data-x>${t("cancel")}</button><button class="btn primary" data-ok>✓ ${t("save")}</button></div>`, "wide");
   $("#modal").dataset.locked = "1";
   const collect = () => {

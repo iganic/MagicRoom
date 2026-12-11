@@ -24,7 +24,7 @@ def seeded():
 
 def seed(cats):
     """Первое наполнение из встроенного справочника (один раз)."""
-    if seeded():
+    if seeded() or db().execute("SELECT 1 FROM ref_cats WHERE deleted=0 LIMIT 1").fetchone():
         return False
     with _lock:
         ts = now()
@@ -49,7 +49,8 @@ def all_data():
         items.setdefault(r["cat_id"], []).append(dict(r))
     for c in cats:
         c["items"] = items.get(c["id"], [])
-    return {"seeded": seeded(), "cats": cats}
+    # справочник мог прийти с телефона — тогда заполнять заново не нужно
+    return {"seeded": seeded() or bool(cats), "cats": cats}
 
 
 def _upsert(table, fields, data):

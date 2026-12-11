@@ -114,6 +114,7 @@ def setup(password=None, hint=""):
     dk = os.urandom(32)
     if not password:
         core.meta_set("secret", {"mode": "none", "dk": _b64(dk)})
+        core.meta_set("secret_at", core.now())
     else:
         if not password_ok(password):
             raise ValueError("weak password")
@@ -145,6 +146,7 @@ def change_password(new_password, hint=""):
     dk = _key()
     if not new_password:
         core.meta_set("secret", {"mode": "none", "dk": _b64(dk)})
+        core.meta_set("secret_at", core.now())
         return {"mode": "none"}
     if not password_ok(new_password):
         raise ValueError("weak password")

@@ -7,7 +7,8 @@
   Телефон забирает строки новее своей «закладки» (pull) и отдаёт свои (push).
   Если запись меняли на обоих устройствах — побеждает более поздняя правка.
 • Удаление — это пометка deleted=1, она тоже передаётся.
-• Фото передаются отдельными запросами (file/get, file/put)."""
+• Фото передаются отдельными запросами (file/get, file/put) — тоже зашифрованными.
+• Тот же протокол годится и для обмена через интернет (через «почтовую ячейку» на сервере)."""
 import base64
 import hashlib
 import json
@@ -82,17 +83,6 @@ def unseal(box: dict, key=None):
     return json.loads(data)
 
 
-def seal_bytes(b: bytes, key=None) -> bytes:
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-    n = os.urandom(12)
-    return n + AESGCM(key or _key()).encrypt(n, b, None)
-
-
-def unseal_bytes(b: bytes, key=None) -> bytes:
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-    return AESGCM(key or _key()).decrypt(b[:12], b[12:], None)
-
-
 def devices():
     return core.meta_get("sync_devices") or {}
 
@@ -164,7 +154,7 @@ def pull(since: int):
     top = allrows[-1][0] if allrows else since
     sec = core.meta_get("secret") or {}
     return {"rows": out, "rev": top, "more": more,
-            "secret": sec if sec.get("mode") == "password" else None, "secret_at": core.meta_get("secret_at") or ""}
+            "secret": sec or None, "secret_at": core.meta_get("secret_at") or ""}
 
 
 def push(rows: dict, secret_cfg=None, secret_at=""):
@@ -229,8 +219,10 @@ _server = None
 
 def make_app():
     from fastapi import FastAPI, HTTPException, Request
-    from fastapi.responses import Response
+    from fastapi.middleware.cors import CORSMiddleware
     app = FastAPI()
+    # всё содержимое зашифровано ключом из QR-кода, поэтому запросы можно принимать с любой страницы
+    app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
     def _open(box):
         try:
@@ -246,7 +238,9 @@ def make_app():
     async def hello(request: Request):
         d = _open(await request.json())
         _seen(d.get("device"), d.get("name"))
-        return seal({"ok": True, "pc": socket.gethostname(), "version": core.APP_VERSION})
+        st = core.settings()
+        keep = {k: st.get(k) for k in ("lang", "theme", "owner", "memo_sign", "city", "lat", "lon", "text_font", "speech_lang")}
+        return seal({"ok": True, "pc": socket.gethostname(), "version": core.APP_VERSION, "settings": keep})
 
     @app.post("/sync/pull")
     async def sync_pull(request: Request):
@@ -266,19 +260,15 @@ def make_app():
         p = safe_file(d.get("file"))
         if not p.exists():
             raise HTTPException(404, "no file")
-        return Response(seal_bytes(p.read_bytes()), media_type="application/octet-stream")
+        return seal({"file": p.name, "data": base64.b64encode(p.read_bytes()).decode()})
 
     @app.post("/sync/file/put")
     async def file_put(request: Request):
-        try:
-            meta = unseal(json.loads(request.headers.get("x-meta", "{}")))
-            data = unseal_bytes(await request.body())
-        except Exception:
-            raise HTTPException(403, "bad key")
-        p = safe_file(meta.get("file"))
+        d = _open(await request.json())
+        p = safe_file(d.get("file"))
         core.MEDIA_DIR.mkdir(parents=True, exist_ok=True)
         if not p.exists():
-            p.write_bytes(data)
+            p.write_bytes(base64.b64decode(d.get("data") or ""))
         return seal({"ok": True})
 
     return app
