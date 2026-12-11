@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 APP_NAME = "Magic Room"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 REPO = "iganic/MagicRoom"
 
 if os.name == "nt":
