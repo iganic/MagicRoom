@@ -36,7 +36,7 @@ jobs:
           pyinstaller --noconfirm --clean --windowed --name MagicRoom
           --icon web/img/icon.ico --add-data "web;web"
           --hidden-import importer --hidden-import ocr --hidden-import export
-          --hidden-import memos --hidden-import tarot --hidden-import reference
+          --hidden-import memos --hidden-import tarot --hidden-import reference --hidden-import sync --hidden-import segno
           --collect-submodules uvicorn --collect-all faster_whisper --collect-all ctranslate2
           --collect-all fastembed --collect-all rapidocr --collect-all onnxruntime
           --collect-all webview --collect-all reportlab --collect-all docx --collect-all pypdfium2

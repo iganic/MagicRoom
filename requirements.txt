@@ -13,3 +13,4 @@ cryptography
 pypdf
 pypdfium2
 rapidocr
+segno

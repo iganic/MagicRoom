@@ -524,3 +524,15 @@ body { --read: 1; }
 /* панель прилипает к самому верху области прокрутки (поверх её внутреннего отступа) */
 .view .rich-bar { top: -26px; }
 .modal .rich-bar { top: -26px; }
+
+/* обмен с телефоном */
+.set-row.toggle { cursor: pointer; }
+.set-row.toggle input { width: 22px; height: 22px; }
+.sync-pair { display: flex; gap: 18px; align-items: flex-start; margin: 10px 0; }
+.sync-qr { flex-shrink: 0; background: #fff; padding: 6px; border-radius: 10px; line-height: 0; }
+.sync-qr svg { width: 190px; height: 190px; }
+.sync-steps ol { margin: 6px 0 8px; padding-left: 20px; }
+.sync-steps li { margin: 3px 0; }
+.sync-devs { margin: 10px 0; }
+.sync-dev { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.sync-dev .btn { margin-left: auto; }

@@ -22,6 +22,7 @@ import secret
 import memos
 import tarot
 import reference
+import sync
 
 BASE = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
 WEB_DIR = BASE / "web"
@@ -61,7 +62,34 @@ async def set_settings(request: Request):
         for k in ("small", "base", "large-v3-turbo"):
             core.meta_set(f"gpu_ok_{k}", None)      # проверим видеокарту заново
         WHISPER_STATE.update(state="", error="")
-    return core.save_settings(patch)
+    res = core.save_settings(patch)
+    if "sync_on" in patch:
+        sync.start() if patch["sync_on"] else sync.stop()
+    return res
+
+
+# ── обмен с телефоном ──
+@app.get("/api/sync")
+def sync_info():
+    import segno
+    ips = sync.lan_ips()
+    link = sync.pair_link(ips[0] if ips else None)
+    qr = segno.make(link, error="m").svg_inline(scale=5, dark="#1b1526", light="#ffffff", border=2)
+    devs = [{"id": k, **v} for k, v in sync.devices().items()]
+    devs.sort(key=lambda d: d.get("last", ""), reverse=True)
+    return {"on": sync.running(), "ips": ips, "port": sync.PORT, "qr": qr, "devices": devs}
+
+
+@app.post("/api/sync/reset")
+def sync_reset():
+    sync.reset_token()
+    return {"ok": True}
+
+
+@app.post("/api/sync/forget")
+async def sync_forget(request: Request):
+    sync.forget_device((await request.json()).get("id", ""))
+    return {"ok": True}
 
 
 # ── папки ──
@@ -616,6 +644,7 @@ def init_tables():
     memos.init()
     tarot.init()
     reference.init()
+    sync.init()
 
 
 # ── справочник ──
@@ -850,7 +879,7 @@ def selftest(out_path):
 
     step("db", lambda: (core.db(), init_tables(), core.seed_if_empty(), len(core.list_folders()))[-1])
     for mod in ("importer", "ocr", "export", "pypdf", "pypdfium2", "docx", "reportlab", "webview", "sounddevice",
-                "cryptography", "ephem", "rapidocr", "fastembed", "faster_whisper", "onnxruntime", "uvicorn"):
+                "cryptography", "ephem", "rapidocr", "fastembed", "faster_whisper", "onnxruntime", "uvicorn", "sync", "segno"):
         step("import " + mod, lambda m=mod: __import__(m) and None)
     step("bundled dir", lambda: str(core.BUNDLED_DIR) + (" (есть)" if core.BUNDLED_DIR.exists() else " (НЕТ)"))
 
@@ -934,6 +963,11 @@ def main():
     init_tables()
     core.seed_if_empty()
     threading.Thread(target=check_update, daemon=True).start()
+    if core.settings().get("sync_on"):
+        try:
+            sync.start()
+        except Exception as e:
+            core.log(f"Обмен с телефоном не запустился: {e}")
     try:
         core.backup()
     except Exception as e:

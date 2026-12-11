@@ -126,6 +126,7 @@ def _store_wrapped(dk, password, hint=""):
     s1 = os.urandom(16)
     core.meta_set("secret", {"mode": "password", "salt_pw": _b64(s1),
                              "dk_pw": _b64(_enc(_kdf(password, s1), dk)), "hint": (hint or "").strip()[:120]})
+    core.meta_set("secret_at", core.now())   # чтобы новый пароль дошёл до телефона
 
 
 def unlock(password):

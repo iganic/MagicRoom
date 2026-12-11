@@ -1158,6 +1158,9 @@ async function settingsDialog() {
       <div class="set-row"><span>${t("model_voice")}</span><span class="status" id="stV">…</span></div>
       <div class="set-row"><span>${t("model_search")}</span><span class="status" id="stS">…</span></div>
       <p class="muted">${t("prepare_hint")}</p><button class="btn small" id="sPrep">⬇ ${t("prepare")}</button></div>
+    <div class="set-sec" id="sSync"><h3>📱 ${t("sync_title")}</h3>
+      <label class="set-row toggle"><span>${t("sync_on")}</span><input type="checkbox" id="sSyncOn" ${s.sync_on ? "checked" : ""}></label>
+      <p class="muted">${t("sync_hint")}</p><div id="sSyncBody"></div></div>
     <div class="set-sec"><h3>${t("backup_title")}</h3><p class="muted">${t("backup_hint")}</p>
       <p class="status" id="bLast"></p>
       <button class="btn small primary" id="bSave">💾 ${t("backup_save")}</button>
@@ -1197,6 +1200,24 @@ async function settingsDialog() {
   $("#sSize", m).onchange = (e) => save({ whisper_size: e.target.value });
   $("#sMic", m).onchange = (e) => save({ mic: e.target.value });
   $("#sDev", m).onchange = (e) => save({ whisper_device: e.target.value });
+  const drawSync = async () => {
+    const box = $("#sSyncBody", m);
+    if (!$("#sSyncOn", m).checked) { box.innerHTML = ""; return; }
+    let d;
+    try { d = await api("/api/sync"); } catch (e) { box.innerHTML = `<p class="muted">${t("error", e.message)}</p>`; return; }
+    const ago = (iso) => iso ? new Date(iso).toLocaleString(S.settings.lang === "en" ? "en-GB" : S.settings.lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+    box.innerHTML = `<div class="sync-pair"><div class="sync-qr">${d.qr}</div>
+        <div class="sync-steps"><b>${t("sync_how")}</b><ol><li>${t("sync_s1")}</li><li>${t("sync_s2")}</li><li>${t("sync_s3")}</li></ol>
+        <p class="muted">${t("sync_addr")}: <code>${esc((d.ips || []).join(", "))}:${d.port}</code></p>
+        <p class="muted">${t("sync_firewall")}</p></div></div>
+      ${d.devices.length ? `<div class="sync-devs"><b>${t("sync_devices")}</b>${d.devices.map((x) => `<div class="sync-dev">📱 ${esc(x.name || "—")}
+        <span class="muted">· ${t("sync_last", ago(x.last))}</span><button class="btn small" data-forget="${x.id}">${t("sync_forget")}</button></div>`).join("")}</div>` : ""}
+      <button class="btn small" id="sSyncReset">🔑 ${t("sync_reset")}</button>`;
+    box.querySelectorAll("[data-forget]").forEach((b) => (b.onclick = async () => { await api("/api/sync/forget", { json: { id: b.dataset.forget } }); drawSync(); }));
+    $("#sSyncReset", box).onclick = async () => { if (!confirm(t("sync_reset_q"))) return; await api("/api/sync/reset", { method: "POST" }); drawSync(); };
+  };
+  $("#sSyncOn", m).onchange = async (e) => { await save({ sync_on: e.target.checked }); drawSync(); };
+  drawSync();
   $("#sData", m).onclick = () => api("/api/open-data", { method: "POST" });
   $("#sPrep", m).onclick = async () => { await api("/api/ai/prepare", { method: "POST" }); };
   const showLast = async () => {
