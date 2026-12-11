@@ -536,3 +536,6 @@ body { --read: 1; }
 .sync-devs { margin: 10px 0; }
 .sync-dev { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
 .sync-dev .btn { margin-left: auto; }
+.sync-link { margin-top: 6px; }
+.sync-link summary { cursor: pointer; font-size: 13px; }
+.sync-link code { display: block; word-break: break-all; font-size: 12px; padding: 8px 10px; margin: 6px 0; border-radius: 8px; background: var(--chip); user-select: all; }

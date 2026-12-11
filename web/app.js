@@ -1223,11 +1223,17 @@ ${MOBILE ? "" : `    <div class="set-sec"><h3>${t("backup_title")}</h3><p class=
     box.innerHTML = `<div class="sync-pair"><div class="sync-qr">${d.qr}</div>
         <div class="sync-steps"><b>${t("sync_how")}</b><ol><li>${t("sync_s1")}</li><li>${t("sync_s2")}</li><li>${t("sync_s3")}</li></ol>
         <p class="muted">${t("sync_addr")}: <code>${esc((d.ips || []).join(", "))}:${d.port}</code></p>
+        <details class="sync-link"><summary class="muted">${t("sync_link")}</summary><code id="sLinkTxt">${esc(d.link || "")}</code>
+          <button class="btn small" id="sLinkCopy">📋 ${t("sync_copy")}</button></details>
         <p class="muted">${t("sync_firewall")}</p></div></div>
       ${d.devices.length ? `<div class="sync-devs"><b>${t("sync_devices")}</b>${d.devices.map((x) => `<div class="sync-dev">📱 ${esc(x.name || "—")}
         <span class="muted">· ${t("sync_last", ago(x.last))}</span><button class="btn small" data-forget="${x.id}">${t("sync_forget")}</button></div>`).join("")}</div>` : ""}
       <button class="btn small" id="sSyncReset">🔑 ${t("sync_reset")}</button>`;
     box.querySelectorAll("[data-forget]").forEach((b) => (b.onclick = async () => { await api("/api/sync/forget", { json: { id: b.dataset.forget } }); drawSync(); }));
+    $("#sLinkCopy", box).onclick = async () => {
+      try { await navigator.clipboard.writeText(d.link); } catch (e) { const r = document.createRange(); r.selectNode($("#sLinkTxt", box)); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand("copy"); }
+      toast(t("sync_copied"));
+    };
     $("#sSyncReset", box).onclick = async () => { if (!confirm(t("sync_reset_q"))) return; await api("/api/sync/reset", { method: "POST" }); drawSync(); };
   };
   $("#sSyncOn", m).onchange = async (e) => { await save({ sync_on: e.target.checked }); drawSync(); };

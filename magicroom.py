@@ -77,7 +77,7 @@ def sync_info():
     qr = segno.make(link, error="m").svg_inline(scale=5, dark="#1b1526", light="#ffffff", border=2)
     devs = [{"id": k, **v} for k, v in sync.devices().items()]
     devs.sort(key=lambda d: d.get("last", ""), reverse=True)
-    return {"on": sync.running(), "ips": ips, "port": sync.PORT, "qr": qr, "devices": devs}
+    return {"on": sync.running(), "ips": ips, "port": sync.PORT, "qr": qr, "devices": devs, "link": link}
 
 
 @app.post("/api/sync/reset")
