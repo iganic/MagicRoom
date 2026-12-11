@@ -68,6 +68,20 @@ def config():
     return core.meta_get("secret") or {}
 
 
+def kid(dk):
+    """Отпечаток ключа комнаты (по нему нельзя узнать ключ): одинаковый — значит, это одна и та же комната."""
+    return hashlib.sha256(b"mr-kid:" + dk).hexdigest()[:16]
+
+
+def same_room(a, b):
+    """Один ли это ключ комнаты на двух устройствах (пароли могут отличаться)."""
+    if not a or not b:
+        return False
+    if a.get("kid") and b.get("kid"):
+        return a["kid"] == b["kid"]
+    return (a.get("dk_pw"), a.get("dk")) == (b.get("dk_pw"), b.get("dk"))
+
+
 def status():
     cfg = config()
     _auto_lock()
@@ -83,6 +97,10 @@ def _unlock_key(key):
     with _slock:
         _state["key"] = key
         _state["touched"] = time.time()
+    cfg = config()
+    if cfg and not cfg.get("kid"):          # старые настройки — дописываем отпечаток ключа
+        cfg["kid"] = kid(key)
+        core.meta_set("secret", cfg)
 
 
 def _auto_lock():
@@ -113,7 +131,7 @@ def setup(password=None, hint=""):
         raise ValueError("already set up")
     dk = os.urandom(32)
     if not password:
-        core.meta_set("secret", {"mode": "none", "dk": _b64(dk)})
+        core.meta_set("secret", {"mode": "none", "dk": _b64(dk), "kid": kid(dk)})
         core.meta_set("secret_at", core.now())
     else:
         if not password_ok(password):
@@ -125,18 +143,101 @@ def setup(password=None, hint=""):
 
 def _store_wrapped(dk, password, hint=""):
     s1 = os.urandom(16)
-    core.meta_set("secret", {"mode": "password", "salt_pw": _b64(s1),
+    core.meta_set("secret", {"mode": "password", "salt_pw": _b64(s1), "kid": kid(dk),
                              "dk_pw": _b64(_enc(_kdf(password, s1), dk)), "hint": (hint or "").strip()[:120]})
     core.meta_set("secret_at", core.now())   # чтобы новый пароль дошёл до телефона
 
 
-def unlock(password):
-    cfg = config()
+def _open_cfg(cfg, password):
     try:
-        dk = _dec(_kdf(password, _unb64(cfg["salt_pw"])), _unb64(cfg["dk_pw"]))
+        if cfg.get("mode") == "none":
+            return _unb64(cfg["dk"])
+        return _dec(_kdf(password, _unb64(cfg["salt_pw"])), _unb64(cfg["dk_pw"]))
     except Exception:
+        return None
+
+
+def _candidates():
+    """Все ключи комнаты, которые встречались: текущий, присланные с телефона, из ежедневных копий базы."""
+    out = [config()] + list(core.meta_get("secret_foreign") or [])
+    import sqlite3
+    for f in sorted(core.BACKUP_DIR.glob("magicroom-*.db"), reverse=True):
+        try:
+            c = sqlite3.connect(f"file:{f}?mode=ro", uri=True)
+            row = c.execute("SELECT value FROM meta WHERE key='secret'").fetchone()
+            c.close()
+            if row:
+                out.append(json.loads(row[0]))
+        except Exception:
+            continue
+    uniq = []
+    for cfg in out:
+        if cfg and cfg.get("mode") and not any(cfg == u for u in uniq):
+            uniq.append(cfg)
+    return uniq
+
+
+def _readable(dk, rows):
+    n = 0
+    for r in rows:
+        try:
+            _dec(dk, r["ct"])
+            n += 1
+        except Exception:
+            pass
+    return n
+
+
+def unlock(password):
+    """Открывает комнату. Если записи зашифрованы другим ключом (например, на телефоне завели свою комнату),
+    пробует все известные ключи с этим паролем и собирает записи под тем, которым открывается больше всего."""
+    rows = db().execute("SELECT id, ct FROM secret_notes WHERE deleted=0 AND ct IS NOT NULL").fetchall()
+    found = []
+    for cfg in _candidates():
+        dk = _open_cfg(cfg, password)
+        if dk is not None and not any(dk == x[1] for x in found):
+            found.append((cfg, dk, _readable(dk, rows)))
+    if not found:
         time.sleep(1.0)            # замедляем подбор пароля
         return False
+    cur = config()
+    best = max(found, key=lambda x: (x[2], same_room(x[0], cur)))
+    if not same_room(best[0], cur) and best[2] * 2 <= len(rows):
+        # на другой ключ переходим, только если им открывается большинство записей
+        mine = [x for x in found if same_room(x[0], cur)]
+        if not mine:
+            time.sleep(1.0)
+            return False
+        best = mine[0]
+    cfg, dk, _ = best
+    if not same_room(cfg, cur) or len(found) > 1:
+        # записи, зашифрованные другими ключами, перешифровываем лучшим — чтобы ничего не потерялось
+        moved = 0
+        with _lock:
+            for r in rows:
+                try:
+                    _dec(dk, r["ct"])
+                    continue
+                except Exception:
+                    pass
+                for _, other, _n in found:
+                    try:
+                        data = _dec(other, r["ct"])
+                    except Exception:
+                        continue
+                    db().execute("UPDATE secret_notes SET ct=?, updated_at=?, rev=? WHERE id=?",
+                                 (_enc(dk, data), core.now(), next_rev(), r["id"]))
+                    moved += 1
+                    break
+            if not same_room(cfg, cur):
+                new = dict(cfg)
+                new["kid"] = kid(dk)
+                core.meta_set("secret", new)
+                core.meta_set("secret_at", core.now())
+                core.log("Тайная комната: восстановлен прежний ключ комнаты")
+            db().commit()
+        if moved:
+            core.log(f"Тайная комната: перешифровано записей: {moved}")
     _unlock_key(dk)
     return True
 
@@ -145,7 +246,7 @@ def change_password(new_password, hint=""):
     """Сменить пароль (комната должна быть открыта). Пустой пароль — комната без пароля."""
     dk = _key()
     if not new_password:
-        core.meta_set("secret", {"mode": "none", "dk": _b64(dk)})
+        core.meta_set("secret", {"mode": "none", "dk": _b64(dk), "kid": kid(dk)})
         core.meta_set("secret_at", core.now())
         return {"mode": "none"}
     if not password_ok(new_password):

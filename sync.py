@@ -182,7 +182,9 @@ def pull(since: int):
     top = allrows[-1][0] if allrows else since
     sec = core.meta_get("secret") or {}
     return {"rows": out, "rev": top, "more": more,
-            "secret": sec or None, "secret_at": core.meta_get("secret_at") or ""}
+            "secret": sec or None,
+            # в старых версиях время пароля не запоминалось — тогда считаем его самым ранним
+            "secret_at": core.meta_get("secret_at") or ("2000-01-01T00:00:00+00:00" if sec else "")}
 
 
 def push(rows: dict, secret_cfg=None, secret_at=""):
@@ -217,9 +219,19 @@ def push(rows: dict, secret_cfg=None, secret_at=""):
                 if t == "attachments" and not row.get("deleted") and row.get("file"):
                     if not (core.MEDIA_DIR / row["file"]).exists():
                         need_files.append(row["file"])
-        if secret_cfg and secret_at and secret_at > (core.meta_get("secret_at") or ""):
-            core.meta_set("secret", secret_cfg)
-            core.meta_set("secret_at", secret_at)
+        if secret_cfg and secret_cfg.get("mode"):
+            import secret as sec_mod
+            local = sec_mod.config()
+            if not local or (sec_mod.same_room(local, secret_cfg) and secret_at > (core.meta_get("secret_at") or "")):
+                # своей комнаты нет — или это та же комната, просто сменили пароль на телефоне
+                core.meta_set("secret", secret_cfg)
+                core.meta_set("secret_at", secret_at or core.now())
+            elif not sec_mod.same_room(local, secret_cfg):
+                # на телефоне завели другую комнату: свою не трогаем, а чужой ключ запоминаем,
+                # чтобы при входе с паролем забрать и те записи
+                foreign = core.meta_get("secret_foreign") or []
+                if secret_cfg not in foreign:
+                    core.meta_set("secret_foreign", (foreign + [secret_cfg])[-5:])
         c.commit()
     for eid in touched_entries:
         try:
